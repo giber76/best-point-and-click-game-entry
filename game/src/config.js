@@ -32,7 +32,7 @@ export const OBJECTIVE = 'Light the great lamp before the ship reaches the rocks
 // HUD geometry (shared by input and render so clicks and drawing agree).
 export const HUD = {
   objectiveBar: { x: 16, y: 10, w: 760, h: 34 },
-  dialogueBox: { x: 40, y: 544, w: 1200, h: 102 },
+  dialogueBox: { x: 40, y: 556, w: 1200, h: 90 },
   inventoryBar: { x: 0, y: 652, w: 1280, h: 68 },
   invSlot: { x0: 16, y: 658, w: 58, h: 56, gap: 8 },
   hintButton: { x: 1130, y: 10, w: 66, h: 34 },

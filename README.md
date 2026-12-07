@@ -22,7 +22,7 @@ You are Wren, keeper of Gull Rock lighthouse. The great lamp is dark, a gale is 
 - **H** asks Wren for a hint, **M** mutes the rain and chimes, **R** restarts after the win.
 - The cat remembers whether you petted her; wrong combinations get their own answers.
 
-Two painted scenes (the keeper's cottage, the lamp room), a dialogue box with typewriter lines, an inventory strip, hover verbs, walk-to actions, and synthesized WebAudio sound — no audio files, no network, no build step: `node serve.ts`, then open http://localhost:8080.
+Two painted scenes (the keeper's cottage, the lamp room), a title screen that opens on the lighthouse in the storm, a dialogue box with typewriter lines, an inventory strip, hover verbs, walk-to actions, and synthesized WebAudio sound — no audio files, no network, no build step: `node serve.ts`, then open http://localhost:8080.
 
 ## Layout
 

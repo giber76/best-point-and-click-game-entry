@@ -155,22 +155,22 @@ function drawCat(ctx, t, x, y, s, awake) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(s, s);
-  // curled body
-  ctx.fillStyle = '#3a3a42';
+  // curled body, a lighter grey so she reads against the dark hearth
+  ctx.fillStyle = '#4e4e58';
   ctx.beginPath();
   ctx.ellipse(0, 0, 46, 24, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#2c2c33';
-  dab(ctx, mulberry32(7), -46, -24, 92, 48, '#55555f', 14, 2, 5, 0.25);
+  ctx.fillStyle = '#3a3a44';
+  dab(ctx, mulberry32(7), -46, -24, 92, 48, '#6a6a76', 14, 2, 5, 0.3);
   // tail wrapped around
-  ctx.strokeStyle = '#2c2c33';
+  ctx.strokeStyle = '#3a3a44';
   ctx.lineWidth = 12;
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.arc(8, 2, 34, 0.3, 2.4);
   ctx.stroke();
   // head
-  ctx.fillStyle = '#3a3a42';
+  ctx.fillStyle = '#4e4e58';
   ctx.beginPath();
   ctx.arc(38, -16, 20, 0, Math.PI * 2);
   ctx.fill();
@@ -319,25 +319,34 @@ function drawGreatLamp(ctx, t, x, y, s, lit) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(s, s);
-  if (lit) {
-    const beam = ctx.createLinearGradient(0, -60, 420, -60);
-    beam.addColorStop(0, 'rgba(255,220,140,0.85)');
-    beam.addColorStop(1, 'rgba(255,220,140,0)');
-    ctx.fillStyle = beam;
+  // chain from the ceiling holds the lamp
+  ctx.strokeStyle = '#2e2620';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(0, -152);
+  ctx.lineTo(0, -340);
+  ctx.stroke();
+  ctx.strokeStyle = '#4a3f30';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 5; i++) {
     ctx.beginPath();
-    ctx.moveTo(10, -78);
-    ctx.lineTo(430, -150);
-    ctx.lineTo(430, 10);
-    ctx.lineTo(10, -42);
-    ctx.closePath();
-    ctx.fill();
-    const glow = ctx.createRadialGradient(0, -60, 6, 0, -60, 190);
-    glow.addColorStop(0, 'rgba(255,200,100,0.8)');
-    glow.addColorStop(1, 'rgba(255,200,100,0)');
-    ctx.fillStyle = glow;
+    ctx.ellipse(0, -180 - i * 32, 4, 8, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (!lit) {
+    // unlit, but not dead: moonlight catches the glass, brass rims glow faintly
+    const halo = ctx.createRadialGradient(0, -70, 6, 0, -70, 110);
+    halo.addColorStop(0, 'rgba(170,200,235,0.16)');
+    halo.addColorStop(1, 'rgba(170,200,235,0)');
+    ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(0, -60, 190, 0, Math.PI * 2);
+    ctx.arc(0, -70, 110, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = 'rgba(220,235,250,0.55)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, -70, 52, Math.PI * 1.15, Math.PI * 1.55);
+    ctx.stroke();
   }
   // pedestal
   ctx.fillStyle = '#4a3820';
@@ -393,6 +402,182 @@ function drawGreatLamp(ctx, t, x, y, s, lit) {
   ctx.restore();
 }
 
+// ---- Title screen: Gull Rock itself, painted --------------------------------
+// The lighthouse in the storm, lamp burning, beam sweeping the sea, Wren
+// small at its foot. The title text sits over the dark tower, so the
+// words stay readable while the scene does the talking.
+export function paintTitleScene(ctx, w, h, t) {
+  const rng = mulberry32(SEED + 11);
+  // dusk storm sky
+  const sky = ctx.createLinearGradient(0, 0, 0, 470);
+  sky.addColorStop(0, '#171f38');
+  sky.addColorStop(0.5, '#3a3350');
+  sky.addColorStop(1, '#6a4a55');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, 470);
+  // low sun smear behind the cloud bank
+  ctx.fillStyle = 'rgba(255,190,110,0.45)';
+  ctx.beginPath();
+  ctx.ellipse(930, 180, 170, 34, -0.15, 0, Math.PI * 2);
+  ctx.fill();
+  // cloud bank
+  ctx.fillStyle = 'rgba(24,26,46,0.8)';
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath();
+    ctx.ellipse(80 + i * 210, 120 + (i % 2) * 26, 190, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // the sea, restless
+  const sea = ctx.createLinearGradient(0, 430, 0, h);
+  sea.addColorStop(0, '#3f6d8a');
+  sea.addColorStop(1, '#12233a');
+  ctx.fillStyle = sea;
+  ctx.fillRect(0, 430, w, h - 430);
+  ctx.strokeStyle = 'rgba(200,220,235,0.45)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 5; i++) {
+    const wy = 470 + i * 46;
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 16) {
+      const yy = wy + Math.sin(x * 0.02 + t * 1.8 + i * 2.1) * 5;
+      if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
+  // the supply ship, far out, riding the swell
+  const sx = 930 + Math.sin(t * 0.7) * 6;
+  const sy = 478 + Math.sin(t * 1.4) * 4;
+  ctx.fillStyle = '#14100c';
+  ctx.beginPath();
+  ctx.moveTo(sx - 30, sy);
+  ctx.lineTo(sx + 30, sy);
+  ctx.lineTo(sx + 21, sy + 10);
+  ctx.lineTo(sx - 21, sy + 10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillRect(sx - 2, sy - 30, 3, 30);
+  ctx.fillStyle = '#e8d9a0';
+  ctx.fillRect(sx + 5, sy - 28, 13, 13);
+  // the rock the lighthouse stands on
+  ctx.fillStyle = '#1c1712';
+  ctx.beginPath();
+  ctx.moveTo(480, h);
+  ctx.lineTo(520, 640);
+  ctx.lineTo(600, 596);
+  ctx.lineTo(680, 596);
+  ctx.lineTo(760, 640);
+  ctx.lineTo(800, h);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#2c251c';
+  ctx.beginPath();
+  ctx.moveTo(520, 640);
+  ctx.lineTo(600, 596);
+  ctx.lineTo(680, 596);
+  ctx.lineTo(700, 630);
+  ctx.lineTo(580, 630);
+  ctx.closePath();
+  ctx.fill();
+  // foam where the waves break on the rock
+  ctx.strokeStyle = 'rgba(220,235,245,0.6)';
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 3; i++) {
+    const fy = 648 + i * 18;
+    ctx.beginPath();
+    for (let x = 500; x <= 780; x += 14) {
+      const yy = fy + Math.sin(x * 0.06 + t * 3 + i * 2) * 4;
+      if (x === 500) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
+  // the lighthouse tower, dark stone against the sky
+  const tower = ctx.createLinearGradient(580, 0, 700, 0);
+  tower.addColorStop(0, '#3a3340');
+  tower.addColorStop(0.5, '#544a52');
+  tower.addColorStop(1, '#2c2630');
+  ctx.fillStyle = tower;
+  ctx.beginPath();
+  ctx.moveTo(576, 640);
+  ctx.lineTo(596, 240);
+  ctx.lineTo(684, 240);
+  ctx.lineTo(704, 640);
+  ctx.closePath();
+  ctx.fill();
+  // stone bands
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  for (const by of [330, 420, 510]) {
+    ctx.fillRect(584 + (640 - by) * 0.03, by, 112 - (640 - by) * 0.06, 10);
+  }
+  // gallery + lamp room
+  ctx.fillStyle = '#241c14';
+  ctx.beginPath();
+  ctx.roundRect(584, 216, 112, 28, 6);
+  ctx.fill();
+  ctx.fillStyle = '#3a2c18';
+  ctx.fillRect(592, 150, 96, 66);
+  ctx.strokeStyle = P.brass;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(592, 150, 96, 66, 4);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(640, 150); ctx.lineTo(640, 216);
+  ctx.moveTo(592, 183); ctx.lineTo(688, 183);
+  ctx.stroke();
+  // the burning lamp: warm glass, glow, and a beam sweeping the sea
+  const glow = ctx.createRadialGradient(640, 183, 6, 640, 183, 260);
+  glow.addColorStop(0, 'rgba(255,205,110,0.85)');
+  glow.addColorStop(1, 'rgba(255,205,110,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(640, 183, 260, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffe9a8';
+  ctx.beginPath();
+  ctx.arc(640, 183, 26, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff6d0';
+  ctx.beginPath();
+  ctx.arc(640, 183, 14, 0, Math.PI * 2);
+  ctx.fill();
+  const sweep = Math.sin(t * 0.45) * 0.5;
+  ctx.save();
+  ctx.translate(640, 183);
+  ctx.rotate(sweep);
+  const beam = ctx.createLinearGradient(0, 0, 640, 0);
+  beam.addColorStop(0, 'rgba(255,220,140,0.5)');
+  beam.addColorStop(1, 'rgba(255,220,140,0)');
+  ctx.fillStyle = beam;
+  ctx.beginPath();
+  ctx.moveTo(20, -16);
+  ctx.lineTo(640, -90);
+  ctx.lineTo(640, 60);
+  ctx.lineTo(20, 16);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  // cap
+  ctx.fillStyle = '#1c1410';
+  ctx.beginPath();
+  ctx.moveTo(584, 150); ctx.lineTo(696, 150); ctx.lineTo(668, 118); ctx.lineTo(612, 118);
+  ctx.closePath();
+  ctx.fill();
+  // rain
+  ctx.strokeStyle = 'rgba(210,225,245,0.32)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 60; i++) {
+    const rx = (i * 97 + t * 180) % (w + 40) - 20;
+    const ry = (i * 131 + t * 320) % (h + 40) - 20;
+    ctx.beginPath();
+    ctx.moveTo(rx, ry);
+    ctx.lineTo(rx - 5, ry + 14);
+    ctx.stroke();
+  }
+  // Wren, small, at the foot of her lighthouse
+  drawWren(ctx, t, 640, 690, 0.9, false, 1);
+  vignette(ctx, w, h);
+}
+
 // ---- Scene 1: the keeper's cottage -------------------------------------
 export function paintCottage(ctx, w, h, t, flags) {
   const rng = mulberry32(SEED);
@@ -427,13 +612,33 @@ export function paintCottage(ctx, w, h, t, flags) {
   ctx.beginPath();
   ctx.arc(141, 480, 90, 0, Math.PI * 2);
   ctx.fill();
+  // crossed logs under the fire
+  ctx.strokeStyle = '#2a1a0c';
+  ctx.lineWidth = 12;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(112, 528); ctx.lineTo(170, 508);
+  ctx.moveTo(170, 528); ctx.lineTo(112, 508);
+  ctx.stroke();
+  // flame tongues, layered so the fire reads as fire, not an egg
+  const flick = (amp, spd, ph) => Math.sin(t * spd + ph) * amp;
   ctx.fillStyle = '#ffca6a';
   ctx.beginPath();
-  ctx.ellipse(141, 505, 26 + Math.sin(t * 7) * 4, 34 + Math.sin(t * 9) * 5, 0, 0, Math.PI * 2);
+  ctx.moveTo(141, 462 + flick(3, 7, 0));
+  ctx.quadraticCurveTo(168, 492, 158, 522);
+  ctx.quadraticCurveTo(141, 532, 124, 522);
+  ctx.quadraticCurveTo(114, 492, 141, 462 + flick(3, 7, 0));
   ctx.fill();
-  ctx.fillStyle = '#e86a1e';
+  ctx.fillStyle = '#f08a1e';
   ctx.beginPath();
-  ctx.ellipse(141, 512, 16, 20 + Math.sin(t * 11) * 3, 0, 0, Math.PI * 2);
+  ctx.moveTo(141, 478 + flick(3, 9, 1));
+  ctx.quadraticCurveTo(158, 498, 152, 522);
+  ctx.quadraticCurveTo(141, 528, 130, 522);
+  ctx.quadraticCurveTo(124, 498, 141, 478 + flick(3, 9, 1));
+  ctx.fill();
+  ctx.fillStyle = '#ffe9a8';
+  ctx.beginPath();
+  ctx.ellipse(141, 512 + flick(2, 11, 2), 7, 12 + flick(2, 11, 2), 0, 0, Math.PI * 2);
   ctx.fill();
   // mantel + portrait of Old Tomas
   ctx.fillStyle = P.woodDark;
@@ -472,6 +677,63 @@ export function paintCottage(ctx, w, h, t, flags) {
   ctx.fill();
   // round storm window (back wall, center-left)
   stormWindow(ctx, t, 560, 210, 110);
+  // framed nautical chart: fills the bare wall, tells the story at a glance
+  ctx.fillStyle = '#2a1c10';
+  ctx.fillRect(726, 128, 268, 190);
+  ctx.strokeStyle = P.brass;
+  ctx.lineWidth = 5;
+  ctx.strokeRect(726, 128, 268, 190);
+  const chart = ctx.createLinearGradient(732, 134, 732, 312);
+  chart.addColorStop(0, '#e8d9ae');
+  chart.addColorStop(1, '#c9b183');
+  ctx.fillStyle = chart;
+  ctx.fillRect(732, 134, 256, 178);
+  // coastline + the rock, inked
+  ctx.strokeStyle = '#5a4630';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(732, 250);
+  ctx.bezierCurveTo(800, 220, 850, 260, 900, 240);
+  ctx.bezierCurveTo(940, 225, 970, 250, 988, 235);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(732, 290);
+  ctx.bezierCurveTo(810, 270, 880, 300, 988, 280);
+  ctx.stroke();
+  // Gull Rock, marked with a star, and the ship's course to it
+  ctx.fillStyle = '#8a2f2f';
+  ctx.beginPath();
+  ctx.moveTo(860, 216); ctx.lineTo(864, 226); ctx.lineTo(875, 226); ctx.lineTo(867, 233);
+  ctx.lineTo(870, 244); ctx.lineTo(860, 238); ctx.lineTo(850, 244); ctx.lineTo(853, 233);
+  ctx.lineTo(845, 226); ctx.lineTo(856, 226);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#8a2f2f';
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(745, 300); ctx.quadraticCurveTo(800, 260, 858, 232);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // compass rose
+  ctx.save();
+  ctx.translate(940, 168);
+  ctx.strokeStyle = '#5a4630';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#5a4630';
+  ctx.beginPath();
+  ctx.moveTo(0, -20); ctx.lineTo(4, 0); ctx.lineTo(0, 20); ctx.lineTo(-4, 0);
+  ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-20, 0); ctx.lineTo(0, 4); ctx.lineTo(20, 0); ctx.lineTo(0, -4);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#5a4630';
+  ctx.font = 'italic 12px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('GULL ROCK', 860, 272);
+  ctx.fillText('the passage home', 860, 292);
+  ctx.textAlign = 'left';
   // bookshelf + journal (right wall)
   ctx.fillStyle = P.woodDark;
   ctx.fillRect(1050, 120, 190, 440);
@@ -594,8 +856,8 @@ export function paintCottage(ctx, w, h, t, flags) {
   ctx.textAlign = 'center';
   ctx.fillText('LAMP', 355, 264);
   ctx.fillText('ROOM', 355, 279);
-  // cat by the fireplace
-  drawCat(ctx, t, 265, 545, 1, flags.catAwake);
+  // cat by the fireplace, clear of the dialogue box
+  drawCat(ctx, t, 265, 533, 1, flags.catAwake);
   // warm hearth glow over everything
   const hearth = ctx.createRadialGradient(141, 470, 20, 141, 470, 420);
   hearth.addColorStop(0, 'rgba(255,170,70,0.14)');
@@ -615,17 +877,28 @@ export function paintLampRoom(ctx, w, h, t, flags) {
   ctx.fillStyle = wall;
   ctx.fillRect(0, 0, w, 560);
   dab(ctx, rng, 0, 0, w, 560, '#565d78', 50, 4, 12, 0.1);
-  // riveted panels
+  // riveted panels: seams with a rivet only at the corners, not a dot grid
   ctx.strokeStyle = 'rgba(0,0,0,0.4)';
   ctx.lineWidth = 2;
   for (let x = 120; x < w; x += 200) {
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 560); ctx.stroke();
   }
+  ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath(); ctx.moveTo(0, 330); ctx.lineTo(w, 330); ctx.stroke();
   ctx.fillStyle = '#c9a227';
   for (let x = 120; x < w; x += 200) {
-    for (let y = 40; y < 540; y += 80) {
+    for (const y of [40, 330, 520]) {
       ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
     }
+  }
+  // pilasters frame the room and give the eye somewhere to rest
+  for (const px of [380, 900]) {
+    ctx.fillStyle = '#2e3247';
+    ctx.fillRect(px - 16, 0, 32, 560);
+    ctx.strokeStyle = '#c9a227';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(px - 16, 0); ctx.lineTo(px - 16, 560); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px + 16, 0); ctx.lineTo(px + 16, 560); ctx.stroke();
   }
   // floor
   ctx.fillStyle = '#2a241c';
@@ -634,18 +907,57 @@ export function paintLampRoom(ctx, w, h, t, flags) {
   for (let x = 0; x < w; x += 90) {
     ctx.beginPath(); ctx.moveTo(x, 560); ctx.lineTo(x - 40, 720); ctx.stroke();
   }
-  // storm windows left and right of the lamp
-  stormWindow(ctx, t, 180, 220, 95);
-  stormWindow(ctx, t, 1100, 220, 95);
-  // stairs back down (left edge)
+  // storm windows left and right of the lamp, bigger, with light shafts
+  stormWindow(ctx, t, 180, 200, 110);
+  stormWindow(ctx, t, 1100, 200, 110);
+  for (const [wx, dir] of [[180, 1], [1100, -1]]) {
+    const shaft = ctx.createLinearGradient(wx, 260, wx + dir * 260, 560);
+    shaft.addColorStop(0, 'rgba(170,200,235,0.13)');
+    shaft.addColorStop(1, 'rgba(170,200,235,0)');
+    ctx.fillStyle = shaft;
+    ctx.beginPath();
+    ctx.moveTo(wx - 40, 280);
+    ctx.lineTo(wx + 40, 280);
+    ctx.lineTo(wx + dir * 260 + 90, 560);
+    ctx.lineTo(wx + dir * 260 - 90, 560);
+    ctx.closePath();
+    ctx.fill();
+  }
+  // stairs back down: a real arched stairwell, not a dark box
   ctx.fillStyle = '#17120c';
   ctx.beginPath();
-  ctx.roundRect(20, 430, 90, 130, 8);
+  ctx.moveTo(20, 556);
+  ctx.lineTo(20, 420);
+  ctx.quadraticCurveTo(20, 380, 65, 380);
+  ctx.quadraticCurveTo(110, 380, 110, 420);
+  ctx.lineTo(110, 556);
+  ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#e8dcc0';
-  ctx.font = 'bold 13px Georgia, serif';
+  ctx.strokeStyle = '#c9a227';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(20, 556);
+  ctx.lineTo(20, 420);
+  ctx.quadraticCurveTo(20, 380, 65, 380);
+  ctx.quadraticCurveTo(110, 380, 110, 420);
+  ctx.lineTo(110, 556);
+  ctx.stroke();
+  for (let i = 0; i < 5; i++) {
+    const sy = 540 - i * 26;
+    ctx.fillStyle = i % 2 ? '#3a2c1a' : '#4a3822';
+    ctx.fillRect(28, sy, 74, 12);
+    ctx.fillStyle = 'rgba(255,220,150,0.12)';
+    ctx.fillRect(28, sy, 74, 3);
+  }
+  ctx.fillStyle = '#c9a227';
+  ctx.beginPath();
+  ctx.roundRect(34, 396, 62, 22, 4);
+  ctx.fill();
+  ctx.fillStyle = '#241a10';
+  ctx.font = 'bold 12px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText('DOWN', 65, 500);
+  ctx.fillText('DOWN ↓', 65, 411);
+  ctx.textAlign = 'left';
   // the great lamp, center
   drawGreatLamp(ctx, t, 640, 545, 1.6, flags.lampLit);
   // oil can + rags on a side shelf

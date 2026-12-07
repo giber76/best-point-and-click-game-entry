@@ -1,7 +1,7 @@
 // Render: one job, draw one frame — scene, Wren, hotspot glints,
 // objective bar, inventory strip, dialogue box, win overlay, cursor label.
 import { VIEW_W, VIEW_H, HUD, PALETTE as P } from './config.js';
-import { paintCottage, paintLampRoom, drawWren } from './art.js';
+import { paintCottage, paintLampRoom, drawWren, paintTitleScene } from './art.js';
 import { hotspotsFor, ITEMS } from './world.js';
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -94,7 +94,8 @@ export function render(ctx, game, t) {
   // ---- Wren ----
   drawWren(ctx, t, state.wren.x, state.wren.y, 1.3, state.wren.walking, state.wren.facing);
 
-  // ---- objective bar ----
+  // ---- objective bar (gameplay only; the title screen is clean) ----
+  if (!game.showTitle) {
   ctx.fillStyle = 'rgba(16,12,8,0.82)';
   roundRect(ctx, HUD.objectiveBar.x, HUD.objectiveBar.y, HUD.objectiveBar.w, HUD.objectiveBar.h, 9);
   ctx.fill();
@@ -122,9 +123,10 @@ export function render(ctx, game, t) {
     ctx.fillText(label, rect.x + rect.w / 2, rect.y + 22);
   }
   ctx.textAlign = 'left';
+  } // end title guard: no HUD over the title screen
 
   // ---- dialogue box ----
-  if (game.dialogue.active) {
+  if (game.dialogue.active && !game.showTitle) {
     const b = HUD.dialogueBox;
     ctx.fillStyle = 'rgba(24,18,10,0.92)';
     roundRect(ctx, b.x, b.y, b.w, b.h, 12);
@@ -135,21 +137,22 @@ export function render(ctx, game, t) {
     ctx.stroke();
     ctx.fillStyle = '#ffd98a';
     ctx.font = 'bold 16px Georgia, serif';
-    ctx.fillText(game.dialogue.speaker, b.x + 22, b.y + 26);
+    ctx.fillText(game.dialogue.speaker, b.x + 22, b.y + 24);
     ctx.fillStyle = '#f2e6c9';
     ctx.font = '18px Georgia, serif';
     const lines = wrapText(ctx, game.dialogue.text, b.w - 44);
-    lines.forEach((ln, i) => ctx.fillText(ln, b.x + 22, b.y + 52 + i * 24));
+    lines.forEach((ln, i) => ctx.fillText(ln, b.x + 22, b.y + 48 + i * 22));
     if (game.dialogue.done) {
       ctx.fillStyle = '#c9a227';
       ctx.font = '13px Georgia, serif';
       ctx.textAlign = 'right';
-      ctx.fillText('click to continue ▸', b.x + b.w - 18, b.y + b.h - 10);
+      ctx.fillText('click to continue ▸', b.x + b.w - 18, b.y + b.h - 8);
       ctx.textAlign = 'left';
     }
   }
 
-  // ---- inventory strip ----
+  // ---- inventory strip (hidden on the title screen) ----
+  if (!game.showTitle) {
   const ib = HUD.inventoryBar;
   ctx.fillStyle = 'rgba(16,12,8,0.88)';
   ctx.fillRect(ib.x, ib.y, ib.w, ib.h);
@@ -192,22 +195,32 @@ export function render(ctx, game, t) {
     ctx.font = 'italic 13px Georgia, serif';
     ctx.fillText('Click an item to pick it up, then click where to use it. Tab cycles hotspots · Enter uses · H hints', HUD.invSlot.x0 + 108 + state.inventory.length * 66 + 12, ib.y + 46);
   }
+  } // end title guard for the inventory strip
 
-  // ---- title ribbon on first moments ----
+  // ---- title screen: the lighthouse in the storm, then the name ----
   if (game.showTitle) {
-    ctx.fillStyle = 'rgba(10,8,16,0.55)';
-    ctx.fillRect(0, 0, W, H);
+    paintTitleScene(ctx, W, H, t);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0,0,0,0.85)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 3;
     ctx.fillStyle = '#f2e6c9';
     ctx.font = 'bold 54px Georgia, serif';
-    ctx.textAlign = 'center';
     ctx.fillText('The Last Light', W / 2, 250);
     ctx.fillText('of Gull Rock', W / 2, 315);
+    // gold rule under the name
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#c9a227';
+    ctx.fillRect(W / 2 - 90, 336, 180, 3);
     ctx.fillStyle = '#ffd98a';
     ctx.font = 'italic 22px Georgia, serif';
-    ctx.fillText('A point and click tale of one lamp, one cat, and one storm.', W / 2, 370);
+    ctx.shadowBlur = 10;
+    ctx.fillText('A point and click tale of one lamp, one cat, and one storm.', W / 2, 372);
     ctx.font = '18px Georgia, serif';
     ctx.fillStyle = '#e8dcc0';
     ctx.fillText('Click anywhere to begin — click things to look, take, and use them.', W / 2, 430);
+    ctx.restore();
     ctx.textAlign = 'left';
   }
 

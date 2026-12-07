@@ -12,11 +12,13 @@ export function applyShot(game, name) {
   game.shotMode = true;
 
   if (name === 'cover') {
-    state.wren.x = 620;
-    state.wren.facing = 1;
-    state.hovered = { id: 'chest', x: 1010, y: 545, r: 78, label: 'Locked Sea Chest', verb: 'Unlock', glint: true };
-    d.say('Wren', 'One more night, Gull Rock. The lamp is dark, the storm is up — and a ship is out there in it.');
-    d.shown = d.current.text.length;
+    // The title screen: the lighthouse in the storm, the name, the call
+    // to begin. A real state of the game's own code — the screen every
+    // player sees first — so the cover names the game at a glance.
+    game.showTitle = true;
+    game.shotMode = true;
+    game.state = state;
+    return true;
   } else if (name === 'play') {
     state.flags.readJournal = true;
     state.flags.pettedCat = true;
@@ -25,7 +27,7 @@ export function applyShot(game, name) {
     state.inventory = ['locket', 'candle', 'lampKey', 'oil', 'flint'];
     state.wren.x = 920;
     state.wren.facing = -1;
-    state.hovered = { id: 'door', x: 355, y: 545, r: 70, label: 'Locked Lamp Room Door', verb: 'Unlock', glint: true };
+    state.hovered = { id: 'door', x: 355, y: 515, r: 58, label: 'Locked Lamp Room Door', verb: 'Unlock', glint: true };
     d.say('Wren', 'The oil flask! And flint — the lamp can drink again. Now the door, the stairs, and the light.');
     d.shown = d.current.text.length;
   } else if (name === 'lamp') {
@@ -38,7 +40,8 @@ export function applyShot(game, name) {
     state.inventory = ['locket', 'candle', 'lampKey', 'oil', 'flint'];
     state.wren.x = 460;
     state.wren.facing = 1;
-    state.hovered = { id: 'lamp', x: 640, y: 545, r: 120, label: 'The Great Lamp', verb: 'Light', glint: true };
+    // circle around the lamp's lens, clear of the dialogue box
+    state.hovered = { id: 'lamp', x: 640, y: 433, r: 88, label: 'The Great Lamp', verb: 'Light', glint: true };
     d.say('Wren', 'Oil it, spark it, and Gull Rock lives again. The ship is still out there — do not fumble this.');
     d.shown = d.current.text.length;
   } else if (name === 'win') {

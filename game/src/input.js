@@ -40,9 +40,12 @@ export class Input {
   inventorySlotAt(p) {
     const s = HUD.invSlot;
     if (p.y < s.y || p.y > s.y + s.h) return -1;
-    const i = Math.floor((p.x - s.x0) / (s.w + s.gap));
+    // Slots are drawn at x0 + 108 + i * (w + gap) (108 clears the
+    // "Inventory" label); the hit test must use the same origin, or a
+    // click lands two slots to the right of the item it shows.
+    const i = Math.floor((p.x - (s.x0 + 108)) / (s.w + s.gap));
     if (i < 0 || i >= this.game.state.inventory.length) return -1;
-    const sx = s.x0 + i * (s.w + s.gap);
+    const sx = s.x0 + 108 + i * (s.w + s.gap);
     if (p.x < sx || p.x > sx + s.w) return -1;
     return i;
   }
